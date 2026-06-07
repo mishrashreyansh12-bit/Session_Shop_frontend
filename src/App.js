@@ -7,6 +7,7 @@ import Winter from './pages/Winter';
 import Rainy from './pages/Rainy';
 import Shop from './pages/Shop';
 import BodyCare from './pages/BodyCare';
+import RoutineBuilder from './pages/RoutineBuilder';
 import Cart from './pages/Cart';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
@@ -14,11 +15,13 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { CartProvider } from './context/CartContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
 
 function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <ToastProvider>
         <CartProvider>
           <Router>
         <div className="flex flex-col min-h-screen bg-transparent font-sans text-gray-900 dark:text-gray-100">
@@ -28,6 +31,7 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/shop" element={<Shop />} />
               <Route path="/body-care" element={<BodyCare />} />
+              <Route path="/routine-builder" element={<RoutineBuilder />} />
               <Route path="/summer" element={<Summer />} />
               <Route path="/winter" element={<Winter />} />
               <Route path="/rainy" element={<Rainy />} />
@@ -69,6 +73,7 @@ function App() {
         </div>
           </Router>
         </CartProvider>
+        </ToastProvider>
       </AuthProvider>
     </ThemeProvider>
   );

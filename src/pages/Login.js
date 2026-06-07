@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
-const API_BASE = 'http://localhost:5000';
+import API_BASE from '../utils/api';
 
 const Login = () => {
   const [email, setEmail] = useState('mishrashreyansh12@gmail.com');

@@ -8,6 +8,9 @@ export const AuthProvider = ({ children }) => {
     return savedUser ? JSON.parse(savedUser) : null;
   });
   const [token, setToken] = useState(() => localStorage.getItem('seasonal_token'));
+  const [isPremium, setIsPremium] = useState(() => {
+    return localStorage.getItem('seasonal_premium') === 'true';
+  });
 
   const login = ({ user, token }) => {
     setUser(user);
@@ -19,12 +22,19 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null);
     setToken(null);
+    setIsPremium(false);
     localStorage.removeItem('seasonal_user');
     localStorage.removeItem('seasonal_token');
+    localStorage.removeItem('seasonal_premium');
+  };
+
+  const setPremium = (status) => {
+    setIsPremium(status);
+    localStorage.setItem('seasonal_premium', status ? 'true' : 'false');
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isPremium, login, logout, setPremium }}>
       {children}
     </AuthContext.Provider>
   );

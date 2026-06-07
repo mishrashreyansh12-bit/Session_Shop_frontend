@@ -1,13 +1,53 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import OrderLocationModal from '../components/OrderLocationModal';
 
 const Cart = () => {
   const { cart, removeFromCart, clearCart } = useCart();
+  const [showOrderModal, setShowOrderModal] = useState(false);
+  const [orderConfirmed, setOrderConfirmed] = useState(null);
 
   const totalPrice = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
 
+  const handleOrderConfirm = ({ type, address }) => {
+    setOrderConfirmed({ type, address });
+    // TODO: call your backend order API here
+    clearCart();
+  };
+
+  /* ── Order confirmed screen ── */
+  if (orderConfirmed) {
+    return (
+      <div className="min-h-[80vh] flex flex-col items-center justify-center bg-white dark:bg-gray-950 px-4 transition-colors duration-300">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center max-w-md w-full"
+        >
+          <div className="text-8xl mb-6">🎉</div>
+          <h2 className="text-4xl font-extrabold text-black dark:text-white mb-4 tracking-tight">
+            Order Placed!
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-3 text-lg">
+            Your order is confirmed for{' '}
+            <span className="font-semibold capitalize text-black dark:text-white">
+              {orderConfirmed.type === 'pickup' ? 'Store Pickup' : 'Home Delivery'}
+            </span>.
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-10 bg-gray-50 dark:bg-gray-900 rounded-xl px-4 py-3 border border-gray-200 dark:border-gray-800">
+            📍 {orderConfirmed.address}
+          </p>
+          <Link to="/" className="inline-block premium-button-primary" onClick={() => setOrderConfirmed(null)}>
+            Continue Shopping
+          </Link>
+        </motion.div>
+      </div>
+    );
+  }
+
+  /* ── Empty cart screen ── */
   if (cart.length === 0) {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center bg-white dark:bg-gray-950 px-4 transition-colors duration-300">
@@ -132,6 +172,7 @@ const Cart = () => {
               <motion.button 
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
+                onClick={() => setShowOrderModal(true)}
                 className="w-full py-4 premium-button-primary"
               >
                 Proceed to Checkout
@@ -144,6 +185,13 @@ const Cart = () => {
           </div>
         </div>
       </div>
+
+      {/* Order Location Modal */}
+      <OrderLocationModal
+        isOpen={showOrderModal}
+        onClose={() => setShowOrderModal(false)}
+        onConfirm={handleOrderConfirm}
+      />
     </div>
   );
 };

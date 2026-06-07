@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAuth } from '../context/AuthContext';
+import PremiumUpgradeModal from './PremiumUpgradeModal';
 
 const ProductModal = ({ product, isOpen, onClose }) => {
   const { addToCart, removeFromCart, cart } = useCart();
+  const { isPremium } = useAuth();
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState('standard');
 
@@ -179,12 +183,21 @@ const ProductModal = ({ product, isOpen, onClose }) => {
                   </div>
                 </div>
 
-                <button
-                  onClick={handleAddToCart}
-                  className="w-full py-4 bg-black dark:bg-white text-white dark:text-black font-bold tracking-widest uppercase hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors"
-                >
-                  Add to Cart
-                </button>
+                {product.premium && !isPremium ? (
+                  <button
+                    onClick={() => setShowUpgrade(true)}
+                    className="w-full py-4 bg-gradient-to-r from-[#C9A84C] to-[#E8C97A] text-black font-black tracking-widest uppercase hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2"
+                  >
+                    🔒 Unlock with Premium
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleAddToCart}
+                    className="w-full py-4 bg-black dark:bg-white text-white dark:text-black font-bold tracking-widest uppercase hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors"
+                  >
+                    Add to Cart
+                  </button>
+                )}
 
                 {isInCart && (
                   <button
@@ -204,6 +217,11 @@ const ProductModal = ({ product, isOpen, onClose }) => {
               </div>
             </div>
           </motion.div>
+          
+          <PremiumUpgradeModal
+            isOpen={showUpgrade}
+            onClose={() => setShowUpgrade(false)}
+          />
         </div>
       )}
     </AnimatePresence>

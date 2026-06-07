@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import API_BASE from '../utils/api';
 
 const initialForm = {
   name: '',
@@ -18,6 +19,10 @@ const initialForm = {
   brand: '',
   sku: '',
   season: 'Shop',
+  premium: false,
+  featured: false,
+  bestseller: false,
+  newArrival: false,
 };
 
 const Admin = () => {
@@ -30,7 +35,7 @@ const Admin = () => {
   const [status, setStatus] = useState(null);
   const [error, setError] = useState(null);
 
-  const backendUrl = 'http://localhost:5000/api/products';
+  const backendUrl = `${API_BASE}/api/products`;
 
   useEffect(() => {
     if (user === null) {
@@ -89,6 +94,10 @@ const Admin = () => {
       brand: form.brand,
       sku: form.sku,
       season: form.season || 'Shop',
+      premium: form.premium === true,
+      featured: form.featured === true,
+      bestseller: form.bestseller === true,
+      newArrival: form.newArrival === true,
     };
 
     try {
@@ -108,7 +117,7 @@ const Admin = () => {
       resetForm();
       await fetchProducts();
     } catch (err) {
-      setError('Submission failed. Please check the fields and try again.');
+      setError(err.response?.data?.message || 'Submission failed. Please check the fields and try again.');
     } finally {
       setLoading(false);
     }
@@ -130,6 +139,10 @@ const Admin = () => {
       brand: product.brand || '',
       sku: product.sku || '',
       season: product.season || 'Shop',
+      premium: product.premium || false,
+      featured: product.featured || false,
+      bestseller: product.bestseller || false,
+      newArrival: product.newArrival || false,
     });
     setStatus(null);
     setError(null);
@@ -269,10 +282,12 @@ const Admin = () => {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Main Category</span>
+                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Main Category <span className="text-red-500">*</span></span>
                     <input
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
+                      placeholder="e.g. Skincare, Body Care"
+                      required
                       className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-black focus:ring-2 focus:ring-black/10 dark:border-gray-700 dark:bg-slate-900 dark:text-white"
                     />
                   </label>
@@ -324,6 +339,48 @@ const Admin = () => {
                       onChange={(e) => setForm({ ...form, season: e.target.value })}
                       className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-black focus:ring-2 focus:ring-black/10 dark:border-gray-700 dark:bg-slate-900 dark:text-white"
                     />
+                  </label>
+                </div>
+ 
+                <div className="grid gap-4 grid-cols-2 sm:grid-cols-4 py-3 px-1 border-y border-gray-100 dark:border-gray-800">
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.premium}
+                      onChange={(e) => setForm({ ...form, premium: e.target.checked })}
+                      className="w-4.5 h-4.5 rounded border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-900 text-black focus:ring-black accent-black"
+                    />
+                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Premium</span>
+                  </label>
+
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.featured}
+                      onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                      className="w-4.5 h-4.5 rounded border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-900 text-black focus:ring-black accent-black"
+                    />
+                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Featured</span>
+                  </label>
+
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.bestseller}
+                      onChange={(e) => setForm({ ...form, bestseller: e.target.checked })}
+                      className="w-4.5 h-4.5 rounded border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-900 text-black focus:ring-black accent-black"
+                    />
+                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Bestseller</span>
+                  </label>
+
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.newArrival}
+                      onChange={(e) => setForm({ ...form, newArrival: e.target.checked })}
+                      className="w-4.5 h-4.5 rounded border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-900 text-black focus:ring-black accent-black"
+                    />
+                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">New Arrival</span>
                   </label>
                 </div>
 
